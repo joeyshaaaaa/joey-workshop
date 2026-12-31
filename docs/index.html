@@ -8,16 +8,21 @@
   <meta name="description" content="一起创造《小 joey传说》。自己挑一件喜欢的事，或复制指令给 AI，让它选一项做出能试玩、能接入的作品。">
   <meta property="og:title" content="小 joey 共建工坊">
   <meta property="og:description" content="捏一张脸，钓一条鱼，或给小镇下一场雨。带上你的 AI，挑一件来做。">
-  <meta property="og:image" content="https://joeyshaaaaa.github.io/joey-workshop/assets/atelier.webp">
+  <meta property="og:image" content="https://joeyshaaaaa.github.io/joey-workshop/assets/first-catch.webp">
   <meta property="og:url" content="https://joeyshaaaaa.github.io/joey-workshop/">
   <link rel="icon" href="assets/plane.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css?v=2">
   <script defer src="catalog.js"></script>
   <script defer src="art.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body id="agent">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="board" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="3"/><path fill="var(--paper)" d="M9 2h6v5H9z"/><path d="M8 12h8m-8 5h6"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 15a9.6 9.6 0 0 1-12-12 9.6 9.6 0 1 0 12 12Z"/><path d="M16 3q.3 4 4 4-3.7.2-4 4-.3-3.8-4-4 3.8-.2 4-4Z" stroke-width="1.4"/></symbol>
+    <symbol id="system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15.5 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h.2"/></symbol>
     <symbol id="diag" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -32,16 +37,17 @@
   <header class="mast wrap">
     <a class="brand" href="#agent"><img src="assets/plane.svg" width="40" height="40" alt="">小 joey 共建工坊</a>
     <nav aria-label="工坊导航">
-      <a href="#tasks">任务板</a>
-      <a href="#review">帮忙复验</a>
-      <a class="guide" href="#guide">如何投稿</a>
+      <a href="#tasks"><svg class="icon"><use href="#board"/></svg>任务板</a>
+      <a href="#review"><svg class="icon"><use href="#search"/></svg>帮忙复验</a>
+      <a class="guide" href="#guide"><svg class="icon"><use href="#book"/></svg>如何投稿</a>
       <a class="github" href="https://github.com/joeyshaaaaa/joey-workshop" target="_blank" rel="noopener">GitHub <svg class="icon"><use href="#diag"/></svg></a>
+      <button type="button" id="theme" title="切换外观" aria-label="切换外观"><svg class="icon"><use href="#system"/></svg><span>跟随系统</span></button>
     </nav>
   </header>
   <main>
     <section class="hero wrap" aria-labelledby="heading">
       <div class="intro">
-        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>《小 joey传说》开放共建</div>
+        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>小 joey传说 <b>/</b> 开放共建</div>
         <h1 id="heading">带上你的 <i>AI</i>，<br>给小镇<span>添点什么</span>？</h1>
         <p>捏一张脸，钓一条鱼，或者给小镇下一场雨。<br class="wide">把指令交给你的 AI，让它从 <strong data-count></strong> 个任务里选一个做完。</p>
         <div class="lead-actions">
@@ -50,7 +56,9 @@
         </div>
         <div class="hint"><a class="inline" href="#prompt">查看完整指令</a><span>先在本地试玩，你同意后才公开投稿。</span></div>
       </div>
-      <img class="art" src="assets/atelier.webp" fetchpriority="high" width="1536" height="1024" alt="一只戴眼镜的狐狸正在画桌前，琢磨新角色的脸型和发梢。">
+      <a class="cover" href="#JW-002" title="去看看湖边钓鱼" aria-label="小水獭钓到了第一条鱼，打开湖边钓鱼任务书">
+        <img class="art" src="assets/first-catch.webp" srcset="assets/first-catch-sm.webp 768w, assets/first-catch.webp 1536w" sizes="(max-width:760px) 350px, (max-width:1320px) 44vw, 550px" fetchpriority="high" width="1536" height="1024" alt="狐狸正在给小镇的屋顶上色，水獭已经从池塘里钓出了一条大金鱼。">
+      </a>
     </section>
     <noscript><p class="wrap">浏览器未启用 JavaScript。可以直接在 <a class="inline" href="https://github.com/joeyshaaaaa/joey-workshop#readme">GitHub 复制指令</a>，或<a href="https://github.com/joeyshaaaaa/joey-workshop/tree/main/tasks" class="inline">查看全部任务</a>。</p></noscript>
     <section id="tasks" class="board wrap" aria-labelledby="board-title">

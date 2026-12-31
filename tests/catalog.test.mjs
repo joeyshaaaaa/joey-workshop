@@ -47,7 +47,7 @@ test('复验指令不会代为批准，也不凭空选择投稿',async()=>{
   for(const part of ['其他作者','完整提交号','没有合适的 PR','未经我明确同意不要公开评论','不替维护者通过、合并或部署']) assert.ok(data.review.includes(part))
 })
 test('所有相对文档链接与站内资源存在',async()=>{
-  const files=['AGENTS.md','README.md','docs/REVIEW.md','docs/DELIVERY.md','docs/SUBMISSION.md','docs/FACE.md','submissions/README.md','tasks/README.md',...source.map(t=>t.brief)]
+  const files=['AGENTS.md','README.md','CONTRIBUTING.md','docs/REVIEW.md','docs/DELIVERY.md','docs/SUBMISSION.md','docs/FACE.md','submissions/README.md','tasks/README.md',...source.map(t=>t.brief)]
   for (const file of files) {
     for(const match of (await read(file)).matchAll(/\]\(([^)]+)\)/g)) {
       const dest=match[1]
@@ -58,9 +58,23 @@ test('所有相对文档链接与站内资源存在',async()=>{
   for(const [,src] of (await read('docs/index.html')).matchAll(/(?:src|href)="([^"#]+)"/g)){
     if(src.startsWith('https://'))continue
     assert.ok(!src.includes('..')&&!src.startsWith('/'))
-    await stat(resolve(root,'docs',src))
+    await stat(resolve(root,'docs',src.split('?')[0]))
   }
 })
+test('仓库封面与入口按钮直达工坊，首页资源和徽章均可用',async()=>{
+  const readme=await read('README.md')
+  const entry='https://joeyshaaaaa.github.io/joey-workshop/'
+  const top=readme.split('## 让 AI')[0]
+  assert.ok(top.startsWith('<p align="center">\n  <a href="'+entry+'"><img'))
+  assert.ok(top.includes('<a href="'+entry+'"><img width="218" src="docs/assets/enter.svg"'))
+  assert.ok(top.includes('开放任务 '+data.tasks.length))
+  for(const [,name] of readme.matchAll(/src="([^"]+)"/g)) {
+    assert.match(name,/^docs\/assets\/[a-z0-9.-]+$/)
+    assert.ok((await stat(resolve(root,name))).size>0)
+  }
+  for(const t of data.tasks) assert.ok(readme.includes(entry+'#'+t.id))
+})
+
 test('站点不加载投稿文件、外站脚本或跟踪器',async()=>{
   const html=await read('docs/index.html')
   assert.doesNotMatch(html,/<(?:script|iframe|img)[^>]+src="(?:https?:|\/\/|.*submissions)/i)

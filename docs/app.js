@@ -49,7 +49,7 @@
     btn.prepend(icon(id==='link'?'chain':'copy'))
     return btn
   }
-  function card(t,wide) {
+  function card(t,wide,search) {
     const box=node('article',wide?'card wish':'card')
     box.dataset.task=t.id
     box.style.setProperty('--tone',tones[t.group] || '#94603b')
@@ -64,7 +64,14 @@
     copy.setAttribute('aria-label','复制这单给 AI · '+t.title)
     const buttons=node('div','card-actions')
     buttons.append(more,copy)
-    box.append(meta,heading,node('p','',t.blurb),buttons)
+    const summary=node('p','',t.blurb)
+    const visible=[t.id,t.group,t.title,t.blurb].join(' ').toLocaleLowerCase()
+    const extra=search.find(word=>word&&!visible.includes(word))
+    if(extra){
+      const sentence=[t.goal,t.deliver,t.freedom].join('').split(/[。！？]/).find(s=>s.toLocaleLowerCase().includes(extra))
+      if(sentence) summary.textContent=sentence+'。'
+    }
+    box.append(meta,heading,summary,buttons)
     // Only the local artist's drawings are used here. Task text never becomes markup.
     if (window.workshopStamp) box.append(window.workshopStamp(t.icon))
     return box
@@ -76,7 +83,7 @@
       return (selected==='全部'||selected===t.group)&&search.every(term=>haystack.includes(term))
     })
     const all=selected==='全部'&&!query.value.trim()
-    list.replaceChildren(...matches.map((task,i)=>card(task,all&&i===matches.length-1&&i%3===0&&task.icon==='spark')))
+    list.replaceChildren(...matches.map((task,i)=>card(task,all&&i===matches.length-1&&i%3===0&&task.icon==='spark',search)))
     $$('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===selected)))
     $('#empty').hidden=matches.length>0
     $('#result').textContent='找到 '+matches.length+' 项任务'
@@ -92,6 +99,11 @@
   query.addEventListener('input',render)
   $('#reset').addEventListener('click',()=>{selected='全部';query.value='';render();query.focus()})
   render()
+  if(!byId.has('JW-002')) {
+    $('.cover').href='#tasks'
+    $('.cover').setAttribute('aria-label','打开任务板')
+    $('.cover').title='打开任务板'
+  }
 
   function message(text) {
     clearTimeout(timer)
