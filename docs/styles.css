@@ -322,3 +322,19 @@ dialog .toast{bottom:calc(50% - min(44dvh,420px) + 106px)}
 @media(max-width:610px){.mast nav{gap:9px}.mast nav a.share{width:31px}.mast .brand{font-size:clamp(16px,4.6vw,18px)}.save-hint{font-size:12px}.share-panel .sheet{padding-inline:12px}.share-panel .panel-actions .action{flex:auto}.mast .brand img{width:29px;height:29px}}
 @media(max-width:364px){.mast nav{gap:6px}.mast nav a[href="#review"]{display:none}footer nav{gap:12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+/* The two series can be shared directly, alongside the existing disciplines. */
+.filters .collection{border:1px solid color-mix(in srgb,var(--pine) 32%,transparent);padding-block:4px}
+.filters .collection[aria-pressed=false]{color:var(--pine)}
+.filters .collection:before{content:'✦';color:#bc8036;font-size:.78em;margin-right:5px}
+.filters .collection[aria-pressed=true]:before{color:#eebd78}
+@media(max-width:760px){
+  .filters{justify-content:flex-start;gap:5px}
+  .filters .collection{padding-inline:13px}
+}
+@media(max-width:420px){
+  .filters{gap:4px}
+  .filters button:not(.collection){padding-inline:clamp(6px,1.9vw,9px);font-size:14px}
+}
+@media(max-width:350px){
+  .filters button:not(.collection){padding-inline:5px;font-size:13px}
+}

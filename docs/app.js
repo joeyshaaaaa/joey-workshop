@@ -17,6 +17,8 @@
   const panel = $('#panel'), sheet = $('.sheet'), content = $('.content')
   const actions = $('.panel-actions'), manual = $('#manual'), toast = $('.toast')
   const groups = ['全部', ...new Set(tasks.map(t => t.group))]
+  const topics=new Map([['manman','满满互动'],['photo','拍照系列']])
+  const topicKey=label=>[...topics].find(([,name])=>name===label)?.[0]
   const tones = {角色:'#9d4d30',玩法:'#1a6b63',建模:'#44608c',空间:'#87568a',美术:'#336887',工具:'#975920'}
   let selected = '全部', timer
   function node(tag, cls, value) {
@@ -78,11 +80,22 @@
     if (window.workshopStamp) box.append(window.workshopStamp(t.icon))
     return box
   }
+  function selectGroup(name){
+    const newTopic=topicKey(name)
+    if(newTopic||topics.has(location.hash.slice(1))){
+      history.replaceState(null,'','#'+(newTopic||'tasks'))
+    }
+    if(newTopic||topicKey(selected))query.value=''
+    selected=name
+    document.title=newTopic?name+' · 小 joey 共建工坊':title
+    render()
+  }
   function render() {
     const search=query.value.trim().toLocaleLowerCase().normalize('NFKC').split(/\s+/)
+    const topic=topicKey(selected)
     const matches=tasks.filter(t=>{
-      const haystack=[t.id,t.title,t.group,t.goal,t.deliver,t.blurb,t.freedom].join(' ').toLocaleLowerCase()
-      return (selected==='全部'||selected===t.group)&&search.every(term=>haystack.includes(term))
+      const haystack=[t.id,t.title,t.group,t.goal,t.deliver,t.blurb,t.freedom,...(t.topics||[]).map(k=>topics.get(k))].join(' ').toLocaleLowerCase()
+      return (selected==='全部'||selected===t.group||topic&&t.topics?.includes(topic))&&search.every(term=>haystack.includes(term))
     })
     const all=selected==='全部'&&!query.value.trim()
     list.replaceChildren(...matches.map((task,i)=>card(task,all&&i===matches.length-1&&i%3===0&&task.icon==='spark',search)))
@@ -91,15 +104,16 @@
     $('#result').textContent='找到 '+matches.length+' 项任务'
     $('#board-title sup').textContent=matches.length
   }
-  for (const name of groups) {
+  for (const name of [...groups,...topics.values()]) {
     const b=node('button','',name)
     b.type='button'
-    b.addEventListener('click',()=>{selected=name;render()})
+    if(topicKey(name)){b.className='collection';b.setAttribute('aria-label',name)}
+    b.addEventListener('click',()=>selectGroup(name))
     filters.append(b)
   }
   $$('[data-count]').forEach(el=>el.textContent=tasks.length)
   query.addEventListener('input',render)
-  $('#reset').addEventListener('click',()=>{selected='全部';query.value='';render();query.focus()})
+  $('#reset').addEventListener('click',()=>{query.value='';selectGroup('全部');query.focus()})
   render()
   if(!byId.has('JW-002')) {
     $('.cover').href='#tasks'
@@ -204,6 +218,15 @@
     if(!byId.has(key)&&!pages.has(key)){
       if(panel.open) panel.close()
       document.title=title
+      if(topics.has(key)){
+        document.title=topics.get(key)+' · 小 joey 共建工坊'
+        if(selected!==topics.get(key)){
+          selected=topics.get(key);query.value='';render()
+          $('#tasks').scrollIntoView({behavior:'instant'})
+        }
+      }else if(topicKey(selected)&&key==='tasks'){
+        selected='全部';query.value='';render()
+      }
       return
     }
     actions.replaceChildren()

@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://joeyshaaaaa.github.io/joey-workshop/#tasks"><img alt="开放任务 10" src="docs/assets/jobs.svg" height="24"></a>
+  <a href="https://joeyshaaaaa.github.io/joey-workshop/#tasks"><img alt="开放任务 16" src="docs/assets/jobs.svg" height="24"></a>
   <a href="https://joeyshaaaaa.github.io/joey-workshop/#tasks"><img alt="创作方向 6" src="docs/assets/groups.svg" height="24"></a>
   <a href="https://joeyshaaaaa.github.io/joey-workshop/#guide"><img alt="公开投稿 Draft PR" src="docs/assets/delivery.svg" height="24"></a>
 </p>
@@ -55,7 +55,7 @@
 
 <br clear="all">
 
-## 10 项开放任务　[去网页挑选 →](https://joeyshaaaaa.github.io/joey-workshop/#tasks)
+## 16 项开放任务　[去网页挑选 →](https://joeyshaaaaa.github.io/joey-workshop/#tasks)
 
 | 创作任务 | 想给玩家的体验 | 资料 |
 | :-- | :-- | :-- |
@@ -68,6 +68,12 @@
 | [JW-007 · 给小镇下一场雨](https://joeyshaaaaa.github.io/joey-workshop/#JW-007) | 云影慢慢压下来，屋檐滴水，雨停后地面还亮一会儿。 | [任务书](tasks/JW-007.md) · [指令](tasks/JW-007.txt) |
 | [JW-008 · 双人放风筝](https://joeyshaaaaa.github.io/joey-workshop/#JW-008) | 一个人牵线，一个人助跑，等一阵风把它送上天。 | [任务书](tasks/JW-008.md) · [指令](tasks/JW-008.txt) |
 | [JW-009 · 口袋照相馆](https://joeyshaaaaa.github.io/joey-workshop/#JW-009) | 一起入镜，倒数三秒，带走一张没有界面按钮的照片。 | [任务书](tasks/JW-009.md) · [指令](tasks/JW-009.txt) |
+| [JW-011 · 满满，握个手](https://joeyshaaaaa.github.io/joey-workshop/#JW-011) | 摸摸头、伸出手，等一只小爪子搭上来。 | [任务书](tasks/JW-011.md) · [指令](tasks/JW-011.txt) |
+| [JW-012 · 满满，捡回来](https://joeyshaaaaa.github.io/joey-workshop/#JW-012) | 扔一颗球，满满绕过长椅，把它送回你手边。 | [任务书](tasks/JW-012.md) · [指令](tasks/JW-012.txt) |
+| [JW-013 · 镜湖滤镜室](https://joeyshaaaaa.github.io/joey-workshop/#JW-013) | 给同一场日落试三种颜色，按住照片看原片。 | [任务书](tasks/JW-013.md) · [指令](tasks/JW-013.txt) |
+| [JW-014 · 会动的背景布](https://joeyshaaaaa.github.io/joey-workshop/#JW-014) | 同一个姿势，背后从晴天花田换成星空湖畔。 | [任务书](tasks/JW-014.md) · [指令](tasks/JW-014.txt) |
+| [JW-015 · 合照小导演](https://joeyshaaaaa.github.io/joey-workshop/#JW-015) | 两个人和满满一起看镜头，谁也不用负责举相机。 | [任务书](tasks/JW-015.md) · [指令](tasks/JW-015.txt) |
+| [JW-016 · 把照片挂回家](https://joeyshaaaaa.github.io/joey-workshop/#JW-016) | 把今天拍的照片摆上墙，给小屋留一面自己的回忆。 | [任务书](tasks/JW-016.md) · [指令](tasks/JW-016.txt) |
 | [JW-010 · 留给你的奇想](https://joeyshaaaaa.github.io/joey-workshop/#JW-010) | 给两位偶然相遇的人，设计一件愿意再玩一次的小事。 | [任务书](tasks/JW-010.md) · [指令](tasks/JW-010.txt) |
 
 ## 交一份作品，或替别人试一次

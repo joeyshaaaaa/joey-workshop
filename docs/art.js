@@ -1,4 +1,4 @@
-// Ten ink and watercolour miniatures, drawn on a 112 by 100 grid.
+// Original ink and watercolour miniatures, drawn on a 112 by 100 grid.
 (() => {
   const drawings = {
     face: `
@@ -81,6 +81,75 @@
       <circle cx="55" cy="56" r="10" fill="#699997"/><path d="M48 53q1-4 6-4" stroke-width="4" stroke="#fff9d3" fill="none"/>
       <rect x="78" y="35" width="13" height="7" rx="2" fill="#fff0b8"/><circle cx="23" cy="39" r="3" fill="#cf6436"/>
       <path d="M87 11q0 9 10 10-9 2-10 10-1-9-10-10 9-1 10-10Z" fill="#ffd265"/>`,
+    highfive: `
+      <path d="M25 60 18 25q-1-10 6-8l14 7q16-9 34 1l17-9q5-1 3 9L85 58q-6 23-29 23T25 60" fill="#41404a"/>
+      <path d="m24 25 10 6-8 7m59-13-10 6 8 8" fill="#e3a378"/>
+      <path fill="#fff7d9" d="m55 23 5 17 19 17q-2 19-24 20T31 58l19-17Z" stroke="none"/>
+      <path d="M47 56q9-5 17 0l-7 7q-3 2-10-7" fill="#443531"/>
+      <ellipse cx="38" cy="43" rx="3.5" ry="5" fill="#eac288"/><ellipse cx="72" cy="43" rx="3.5" ry="5" fill="#eac288"/>
+      <path fill="#f38d78" d="M49 65q1 16 9 12 5-3 4-12Z"/>
+      <g transform="rotate(12 78 62)">
+      <path fill="#fffae5" d="M68 87V73c-17-9-6-31 9-22 13-8 25 11 13 22v12Z"/>
+      <g fill="#efa794" stroke="none"><path d="M69 69q7-15 15-3 4 10-6 6-12 4-9-3Z"/>
+      <circle cx="68" cy="62" r="3"/><circle cx="76" cy="57" r="3"/><circle cx="84" cy="60" r="3"/></g></g>
+      <path fill="#eb7159" d="M38 11q-6-11-12-4t11 13Q58 8 48 5q-6-2-10 6Z"/>`,
+    fetch: `
+      <path d="M12 76q18-48 42-26m-32 22q9-20 22-18" fill="none" stroke="#83a292" stroke-dasharray="4 5"/>
+      <path fill="#578769" d="m10 85 2-11 5 8 6-13 1 14 8-4-4 8m50-5 5-16 5 10 8-6-1 13"/>
+      <g transform="rotate(-21 68 46)">
+      <circle fill="#ed7b43" cx="66" cy="44" r="29"/><path fill="#ffcb62" d="M37 44a29 29 0 0 0 57 6Q67 69 37 44"/>
+      <path d="M48 21q28 23-1 44m39-43Q60 44 86 64" stroke="#fff5be" fill="none" stroke-width="5"/>
+      <path d="M61 25q6-4 12-2" stroke="#ffe5ad" fill="none" stroke-width="4"/></g>
+      <path fill="#f7ce63" d="m28 14 3 8 8 3-8 2-3 8-3-8-7-2 7-3Z"/>`,
+    filters: `
+      <g transform="rotate(-14 53 50)">
+      <rect x="18" y="16" width="70" height="62" rx="5" fill="#fff7d8"/>
+      <path d="M25 23h56v42H25Z" fill="#badfdc"/><circle cx="42" cy="37" r="7.5" fill="#ffcf66"/>
+      <path d="M26 54 37 46 49 53 69 34 81 47V65H26Z" fill="#79a481"/></g>
+      <circle cx="70" cy="55" r="23" fill="#e29f69" fill-opacity=".87" stroke-width="4"/>
+      <path d="M53 66 66 53 80 62 91 54Q86 79 67 76Z" fill="#bf6352"/>
+      <path d="M55 46q4-8 13-8" fill="none" stroke="#fff0a8" stroke-width="4"/>
+      <path d="m85 72 11 12-5 5-12-13Z" fill="#cc874e"/>`,
+    backdrop: `
+      <path d="M17 84V12H95V85" fill="none" stroke-width="4"/>
+      <rect x="21" y="18" width="70" height="53" fill="#a1d2eb"/>
+      <circle cx="45" cy="35" r="10" fill="#ffdc77" stroke="#b37046"/>
+      <path fill="#536880" d="M59 18H91V71H59Z" stroke="none"/>
+      <path d="M75 26q-8 9 6 11-11 9-13-2-1-6 7-9Z" fill="#ffe494"/>
+      <path d="m22 57 14-14 14 14 20-12 21 12v14H22Z" fill="#73a58b"/>
+      <path d="M22 63q20-10 36-1t33-4v13H22Z" fill="#b8c769"/>
+      <path d="M15 12h24q-2 24-13 33l7 33H11l9-33Zm82 0H82q-1 23 6 33L81 78h20l-9-33Z" fill="#e78969"/>
+      <path d="M18 46h10m57 0h10" stroke="#ffdc83" stroke-width="5"/>
+      <path d="M10 12h92M5 86h23m54 0h24" stroke-width="4"/>`,
+    group: `
+      <g transform="rotate(-5 55 49)">
+      <rect x="18" y="16" width="78" height="70" rx="4" fill="#fff7df"/>
+      <path d="M24 22h66v49H24Z" fill="#b4d9d7"/>
+      <path d="M26 71V55q12-12 26 2l6 14" fill="#d9874d"/>
+      <path d="M57 71V56q15-15 32 0v15" fill="#659987"/>
+      <circle cx="42" cy="43" r="13" fill="#ffdbaf"/><circle cx="71" cy="42" r="13" fill="#f4c691"/>
+      <path d="M29 43q0-19 18-14l9 7-7 2-8-3Z" fill="#955635"/>
+      <path d="M57 41q0-17 18-14 10 2 10 15L71 33l1 6-7-3Z" fill="#514349"/>
+      <path d="M37 45v1m10-1v1m19-1v1m9-1v1" stroke-width="3"/>
+      <path d="M41 71 38 52l11 4q9-4 16 0l10-5-2 20Z" fill="#453f44"/>
+      <path d="m57 55 4 8 7 8H45l8-8Z" fill="#fff4d7" stroke="none"/>
+      <circle cx="57" cy="67" r="2.3" fill="#563528"/>
+      <path d="M46 78H68" stroke="#c68254"/></g>
+      <path d="M87 23q-15-12-5-16 5-3 9 5 12-10 13 0Q104 20 87 23Z" fill="#ec7e5f"/>`,
+    wall: `
+      <path d="M9 18q48 17 94-2M12 74q44 14 87-1" fill="none" stroke-width="3"/>
+      <g transform="rotate(8 35 46)">
+      <rect x="12" y="26" width="42" height="50" fill="#fff6d8"/>
+      <path d="M17 31h32v35H17Z" fill="#94d7e3"/><circle cx="27" cy="42" r="6" fill="#ffce75"/>
+      <path d="m17 60 8-10 6 5 11-9 7 12v8H17Z" fill="#5b9369"/>
+      <path d="M29 18h8v17h-8Z" fill="#d89147"/></g>
+      <g transform="rotate(-11 73 50)">
+      <rect x="55" y="29" width="42" height="45" fill="#fff6d8"/>
+      <path d="M60 34h32v31H60Z" fill="#f2b38f"/>
+      <path d="M64 62V49l11-10 13 10v13Z" fill="#fff0c1"/>
+      <path d="m62 50 13-14 15 14Z" fill="#b3593a"/><path d="M72 62V54H79V62" fill="#59977a"/>
+      <path d="M72 19h8v18h-8Z" fill="#df9f54"/></g>
+      <path d="m50 73 3 6 7 1-6 4 1 7-6-4-6 3 1-6-5-5 7-1Z" fill="#edd067"/>`,
     spark: `
       <path fill="#f6b643" d="m38 48-12 6q-6 1-6-6l7-11-10-11q-4-6 4-7l13 2 8-12q4-4 7 2l3 14 14 4q5 4-1 8l-12 6-2 14q-3 6-8-1Z"/>
       <path fill="#fff6bd" d="m42 22 3 8 9 3-8 5-1 8-7-6-9 4 4-9-6-8 10 2Z" stroke="none"/>
