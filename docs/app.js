@@ -10,6 +10,8 @@
     return
   }
   const {tasks,repo,choose,review} = data
+  const publicHome=$('link[rel="canonical"]').href
+  const pages=new Set(['guide','prompt','verify','share'])
   const byId = new Map(tasks.map(t => [t.id, t]))
   const query = $('#query'), list = $('#list'), filters = $('.filters')
   const panel = $('#panel'), sheet = $('.sheet'), content = $('.content')
@@ -46,7 +48,7 @@
     const btn=node('button',cls,text)
     btn.type='button'
     btn.dataset.copy=id
-    btn.prepend(icon(id==='link'?'chain':'copy'))
+    btn.prepend(icon(id==='link'||id==='site'?'chain':'copy'))
     return btn
   }
   function card(t,wide,search) {
@@ -115,16 +117,17 @@
   }
   async function copy(key) {
     const task=byId.get(key)
-    const text=key==='link'?location.href:key==='choose'?choose:key==='review'?review:task?.promptText
+    // Share only the public address, never tracking parameters added by an in-app browser.
+    const text=key==='site'?publicHome:key==='link'?publicHome+location.hash:key==='choose'?choose:key==='review'?review:task?.promptText
     if (!text) return
     try {
       // Already bundled, so Safari gets the write directly within the tap event.
       await navigator.clipboard.writeText(text)
       const label=key==='choose'?'自选指令':key==='review'?'复验指令':task?.title
-      message(key==='link'?'已复制这张任务书的链接':'已复制「'+label+'」，粘贴给你的 AI 就好。')
+      message(key==='site'?'工坊网址已复制，打开就能挑任务。':key==='link'?'已复制这张任务书的链接':'已复制「'+label+'」，粘贴给你的 AI 就好。')
     } catch {
       const area=$('#manual textarea')
-      $('#manual-title').textContent=key==='link'?'请手动复制链接':'请手动复制指令'
+      $('#manual-title').textContent=key==='link'||key==='site'?'请手动复制链接':'请手动复制指令'
       area.value=text
       if(!manual.open) manual.showModal()
       area.focus()
@@ -155,6 +158,23 @@
       ['已有投稿','/pulls?q=is%3Apr+'+t.id],['交付流程','/blob/main/docs/DELIVERY.md']])
     actions.append(copyButton('复制这单给 AI',t.id),copyButton('复制链接','link','action secondary'))
   }
+  function fillShare(){
+    $('#kicker').textContent='小 joey 共建工坊'
+    $('#panel-title').textContent='邀请朋友来挑一单'
+    const preview=anchor('', 'assets/invitation.jpg','invitation')
+    preview.target='_blank'
+    preview.rel='noopener'
+    const img=node('img')
+    img.alt='小狐狸与水獭的共建邀请卡，二维码指向工坊首页。点开查看原图。'
+    img.width=1080
+    img.height=1496
+    img.src='assets/invitation.jpg'
+    preview.append(img)
+    const save=anchor('保存邀请卡','assets/invitation.jpg','action secondary')
+    save.download='小 joey 共建工坊·邀请卡.jpg'
+    content.append(preview,node('p','save-hint','链接和二维码都直达网页。也可以长按图片保存。'))
+    actions.append(copyButton('复制网页链接','site'),save)
+  }
   function fillGuide(){
     $('#kicker').textContent='投稿指南'
     $('#panel-title').textContent='从选一单，到交一件作品'
@@ -181,14 +201,16 @@
     const key=location.hash.slice(1)
     toast.hidden=true
     if(manual.open) manual.close()
-    if(!byId.has(key)&&!['guide','prompt','verify'].includes(key)){
+    if(!byId.has(key)&&!pages.has(key)){
       if(panel.open) panel.close()
       document.title=title
       return
     }
     actions.replaceChildren()
     content.replaceChildren()
+    panel.classList.toggle('share-panel',key==='share')
     if(byId.has(key)) fillTask(byId.get(key))
+    else if(key==='share') fillShare()
     else if(key==='guide') fillGuide()
     else fillPrompt(key==='verify')
     document.title=$('#panel-title').textContent+' · 小 joey 共建工坊'
@@ -212,7 +234,7 @@
     if(target.hasAttribute('data-close')){close(target.closest('dialog'));return}
     if(!target.matches('a[href^="#"]')||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
     const dest=target.hash.slice(1)
-    if(byId.has(dest)||['prompt','guide','verify'].includes(dest)){
+    if(byId.has(dest)||pages.has(dest)){
       event.preventDefault()
       history.pushState({workshopFrom:location.hash},'','#'+dest)
       route()

@@ -20,7 +20,7 @@ export async function home({open,choose,review,repo,url,emit}){
   for(const [name,label,value,color] of badges) await emit('docs/assets/'+name+'.svg',badge(label,value,color))
   const badgeLinks=badges.map(([name,label,value,_,to])=>
     '  <a href="'+url+to+'"><img alt="'+label+' '+value+'" src="docs/assets/'+name+'.svg" height="24"></a>').join('\n')
-  const nav=[['🪁 进入网页','#agent'],['🎨 挑一个任务','#tasks'],['🤖 复制 AI 指令','#prompt'],['✉️ 如何投稿','#guide'],['🔍 帮忙复验','#review']]
+  const nav=[['🪁 邀请朋友','#share'],['🎨 挑一个任务','#tasks'],['🤖 复制 AI 指令','#prompt'],['✉️ 如何投稿','#guide'],['🔍 帮忙复验','#review']]
   const links=nav.map(([name,hash])=>'<a href="'+url+hash+'"><strong>'+name+'</strong></a>').join('　·　')
   const list=open.map(t=>'| ['+t.id+' · '+t.title+']('+url+'#'+t.id+') | '+t.blurb+' | [任务书]('+t.brief+') · [指令]('+t.prompt+') |').join('\n')
   const example=open.find(t=>t.id==='JW-001')
@@ -28,7 +28,7 @@ export async function home({open,choose,review,repo,url,emit}){
   const contents=[
     '<p align="center">\n  <a href="'+url+'"><img width="416" src="docs/assets/first-catch-sm.webp" alt="点击进入共建工坊。小狐狸给风车上色，水獭钓起一条大金鱼。"></a>\n</p>',
     '<h1 align="center">小 joey 共建工坊 · Joey Workshop</h1>',
-    '<p align="center">\n  <strong>池塘刚画好，水獭就问，能钓鱼吗？</strong><br>\n  和你的 AI 一起，给《小 joey传说》做一件能玩的东西。\n</p>',
+    '<p align="center">\n  <strong>池塘刚画好，水獭就问「能钓鱼吗？」</strong><br>\n  和你的 AI 一起，给《小 joey传说》做一件能玩的东西。\n</p>',
     '<p align="center">\n  <a href="'+url+'"><img width="218" src="docs/assets/enter.svg" alt="打开共建工坊网页 →"></a>\n</p>',
     '<p align="center">\n  '+links+'\n</p>',
     '<p align="center">\n'+badgeLinks+'\n</p>',

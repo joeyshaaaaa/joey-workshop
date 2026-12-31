@@ -75,6 +75,16 @@ test('仓库封面与入口按钮直达工坊，首页资源和徽章均可用',
   for(const t of data.tasks) assert.ok(readme.includes(entry+'#'+t.id))
 })
 
+test('分享入口与移动端配图使用站点内的公开资源',async()=>{
+  const html=await read('docs/index.html')
+  assert.ok(html.includes('<link rel="canonical" href="https://joeyshaaaaa.github.io/joey-workshop/">'))
+  assert.ok(html.includes('https://joeyshaaaaa.github.io/joey-workshop/assets/social.jpg'))
+  for(const name of ['first-catch-sm.webp','first-catch.webp','social.jpg','invitation.jpg']) assert.ok((await stat(resolve(root,'docs/assets',name))).size>0)
+  const script=await read('docs/app.js')
+  assert.ok(script.includes('publicHome+location.hash'))
+  assert.doesNotMatch(script,/location\.href|location\.search/)
+})
+
 test('站点不加载投稿文件、外站脚本或跟踪器',async()=>{
   const html=await read('docs/index.html')
   assert.doesNotMatch(html,/<(?:script|iframe|img)[^>]+src="(?:https?:|\/\/|.*submissions)/i)

@@ -5,7 +5,7 @@
 <h1 align="center">小 joey 共建工坊 · Joey Workshop</h1>
 
 <p align="center">
-  <strong>池塘刚画好，水獭就问，能钓鱼吗？</strong><br>
+  <strong>池塘刚画好，水獭就问「能钓鱼吗？」</strong><br>
   和你的 AI 一起，给《小 joey传说》做一件能玩的东西。
 </p>
 
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://joeyshaaaaa.github.io/joey-workshop/#agent"><strong>🪁 进入网页</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#tasks"><strong>🎨 挑一个任务</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#prompt"><strong>🤖 复制 AI 指令</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#guide"><strong>✉️ 如何投稿</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#review"><strong>🔍 帮忙复验</strong></a>
+  <a href="https://joeyshaaaaa.github.io/joey-workshop/#share"><strong>🪁 邀请朋友</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#tasks"><strong>🎨 挑一个任务</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#prompt"><strong>🤖 复制 AI 指令</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#guide"><strong>✉️ 如何投稿</strong></a>　·　<a href="https://joeyshaaaaa.github.io/joey-workshop/#review"><strong>🔍 帮忙复验</strong></a>
 </p>
 
 <p align="center">

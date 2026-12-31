@@ -161,7 +161,7 @@ dialog .toast{bottom:calc(50% - min(44dvh,420px) + 106px)}
 @media(max-width:940px){
   .mast{height:75px}.brand{font-size:21px}
   .hero{grid-template-columns:56% 44%;min-height:370px;padding:24px 25px}
-  .mast nav .icon:not(#theme .icon){display:none}
+  .mast nav a:not(.share)>.icon{display:none}
   .mast nav{gap:18px}
   .cover{width:111%;transform:translateX(4%)}
   h1{font-size:clamp(38px,4.65vw,44px)}
@@ -308,4 +308,17 @@ dialog .toast{bottom:calc(50% - min(44dvh,420px) + 106px)}
   [data-theme=dark] .card:hover{border-color:#798777}
   [data-theme=dark] .card-actions button:hover,[data-theme=dark] .more:hover,[data-theme=dark] .inline:hover{color:var(--orange)}
 }
+.mast .share .icon{display:inline-block}
+.share-panel{text-align:center;width:min(500px,calc(100% - 24px))}
+.share-panel .sheet{padding:0 20px 15px}
+.share-panel .sheet h2{font-size:clamp(21px,3vw,28px);margin-bottom:12px}
+.share-panel .panel-actions{justify-content:center}
+.invitation{display:inline-block}
+.invitation img{display:block;max-height:min(51dvh,510px);height:auto;max-width:min(100%,368px);width:auto;border-radius:12px}
+.save-hint{font-size:13px;margin-top:5px}
+.mast .share:focus-visible{outline-offset:1px}
+@media(max-width:1040px){.mast .share>span{display:none}.mast .share{justify-content:center;width:34px;min-height:38px}.mast nav a.share>.icon{display:inline-block;width:20px;height:20px}}
+@media(max-width:760px){.mast nav{gap:10px}.mast nav a .help-word{display:none}.mast nav a{min-height:42px}.mast nav .share>span{display:inline}.mast nav .share>span .workshop-word,.mast nav a.share>.icon{display:none}footer nav{gap:clamp(12px,4vw,24px);flex-wrap:wrap}}
+@media(max-width:610px){.mast nav{gap:9px}.mast nav a.share{width:31px}.mast .brand{font-size:clamp(16px,4.6vw,18px)}.save-hint{font-size:12px}.share-panel .sheet{padding-inline:12px}.share-panel .panel-actions .action{flex:auto}.mast .brand img{width:29px;height:29px}}
+@media(max-width:364px){.mast nav{gap:6px}.mast nav a[href="#review"]{display:none}footer nav{gap:12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
