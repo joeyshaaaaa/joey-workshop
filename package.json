@@ -1,0 +1,14 @@
+{
+  "name": "joey-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "小 joey 共建工坊 · 给创作者和 AI 的公开任务书",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/catalog.mjs --check && node --test tests/*.test.mjs",
+    "catalog": "node scripts/catalog.mjs",
+    "verify": "node scripts/verify-delivery.mjs"
+  },
+  "engines": {"node":">=20"}
+}

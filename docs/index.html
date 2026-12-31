@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcfaf2">
+  <title>小 joey 共建工坊 · 一次只做一件喜欢的事</title>
+  <meta name="description" content="一起创造《小 joey传说》。自己挑一件喜欢的事，或复制指令给 AI，让它选一项做出能试玩、能接入的作品。">
+  <meta property="og:title" content="小 joey 共建工坊">
+  <meta property="og:description" content="捏一张脸，钓一条鱼，或给小镇下一场雨。带上你的 AI，挑一件来做。">
+  <meta property="og:image" content="https://joeyshaaaaa.github.io/joey-workshop/assets/atelier.webp">
+  <meta property="og:url" content="https://joeyshaaaaa.github.io/joey-workshop/">
+  <link rel="icon" href="assets/plane.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="agent">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15.5 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h.2"/></symbol>
+    <symbol id="diag" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.25"/><path d="m15.5 15.5 6 6"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="m9 15 6-6M6 11l-2 2a5 5 0 0 0 7 7l2-2m-2-12 2-2a5 5 0 0 1 7 7l-2 2"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0Z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m4 13 5 5L21 5"/></symbol>
+  </svg>
+  <header class="mast wrap">
+    <a class="brand" href="#agent"><img src="assets/plane.svg" width="40" height="40" alt="">小 joey 共建工坊</a>
+    <nav aria-label="工坊导航">
+      <a href="#tasks">任务板</a>
+      <a href="#review">帮忙复验</a>
+      <a class="guide" href="#guide">如何投稿</a>
+      <a class="github" href="https://github.com/joeyshaaaaa/joey-workshop" target="_blank" rel="noopener">GitHub <svg class="icon"><use href="#diag"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="heading">
+      <div class="intro">
+        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>《小 joey传说》开放共建</div>
+        <h1 id="heading">带上你的 <i>AI</i>，<br>给小镇<span>添点什么</span>？</h1>
+        <p>捏一张脸，钓一条鱼，或者给小镇下一场雨。<br class="wide">把指令交给你的 AI，让它从 <strong data-count></strong> 个任务里选一个做完。</p>
+        <div class="lead-actions">
+          <button type="button" class="action primary" data-copy="choose"><svg class="icon"><use href="#copy"/></svg>复制给 AI · 自选一单</button>
+          <a class="action secondary" href="#tasks">我来挑 <svg class="icon"><use href="#down"/></svg></a>
+        </div>
+        <div class="hint"><a class="inline" href="#prompt">查看完整指令</a><span>先在本地试玩，你同意后才公开投稿。</span></div>
+      </div>
+      <img class="art" src="assets/atelier.webp" fetchpriority="high" width="1536" height="1024" alt="一只戴眼镜的狐狸正在画桌前，琢磨新角色的脸型和发梢。">
+    </section>
+    <noscript><p class="wrap">浏览器未启用 JavaScript。可以直接在 <a class="inline" href="https://github.com/joeyshaaaaa/joey-workshop#readme">GitHub 复制指令</a>，或<a href="https://github.com/joeyshaaaaa/joey-workshop/tree/main/tasks" class="inline">查看全部任务</a>。</p></noscript>
+    <section id="tasks" class="board wrap" aria-labelledby="board-title">
+      <div class="section-head">
+        <h2 id="board-title">任务板<sup data-count></sup></h2>
+        <span class="thread"></span>
+        <label class="search"><svg class="icon"><use href="#search"/></svg><input type="search" placeholder="搜索任务或编号" aria-label="搜索任务或编号" id="query" autocomplete="off"></label>
+      </div>
+      <div class="filters" role="group" aria-label="按类别筛选"></div>
+      <p class="reader-only" role="status" id="result"></p>
+      <div id="list"></div>
+      <div id="empty" hidden><p>没找到这一项，换个词或分类试试。</p><button type="button" class="inline" id="reset">看全部任务</button></div>
+    </section>
+    <section class="wrap" id="review" aria-labelledby="review-title">
+      <div class="review-box">
+        <div>
+          <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>另一种参与方式</div>
+          <h2 id="review-title">替一件作品，试一次手感。</h2>
+          <p>让你的 AI 选一份别人的投稿，从头试一遍，看看哪里好用，哪里还会卡住。报告由你先看，得到同意后才会公开。</p>
+          <div class="review-links"><a class="inline" href="https://github.com/joeyshaaaaa/joey-workshop/pulls?q=is%3Apr+is%3Aopen" target="_blank" rel="noopener">查看开放投稿 <svg class="icon"><use href="#diag"/></svg></a><a class="inline" href="#verify">查看复验指令</a></div>
+        </div>
+        <button type="button" class="action primary" data-copy="review"><svg class="icon"><use href="#copy"/></svg>复制复验指令</button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div><a class="brand" href="#agent"><img src="assets/plane.svg" width="30" height="30" alt="">小 joey 共建工坊</a><p>公开投稿由维护者验收，作品不会自动进入游戏。</p></div>
+    <nav aria-label="投稿资料"><a href="#guide">如何投稿</a><a href="https://github.com/joeyshaaaaa/joey-workshop/blob/main/AGENTS.md">AI 工作说明 <svg class="icon"><use href="#diag"/></svg></a><a href="https://github.com/joeyshaaaaa/joey-workshop">GitHub <svg class="icon"><use href="#diag"/></svg></a></nav>
+  </footer>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <header><span id="kicker"></span><button class="close" type="button" aria-label="关闭" data-close><svg class="icon"><use href="#cross"/></svg></button></header>
+    <div class="sheet" tabindex="0"><h2 id="panel-title"></h2><div class="content"></div></div>
+    <div class="panel-actions"></div>
+  </dialog>
+  <dialog id="manual" aria-labelledby="manual-title"><header><h3 id="manual-title">请手动复制</h3><button class="close" type="button" data-close aria-label="关闭手动复制"><svg class="icon"><use href="#cross"/></svg></button></header><p>浏览器没有允许自动复制。长按下方文字或使用键盘复制。</p><textarea readonly aria-label="待复制内容" rows="10"></textarea></dialog>
+  <div class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

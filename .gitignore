@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.cache/
+*.log
+*.tgz
+*.zip
+playwright-report/
+test-results/
+private/
+local/
