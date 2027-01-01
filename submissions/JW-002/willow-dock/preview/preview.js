@@ -4,18 +4,27 @@ import {
   createWillowDockScene,
   FISHING_STATES,
 } from '../src/index.js';
+import { FishCreelViewer } from './creel-viewer.js';
 
 const stageEl = document.getElementById('stage');
 const statusBanner = document.getElementById('statusBanner');
 const basketPill = document.getElementById('basketPill');
 const primaryAction = document.getElementById('primaryAction');
+const btnSteerLeft = document.getElementById('btnSteerLeft');
+const btnSteerRight = document.getElementById('btnSteerRight');
+
 const reelPanel = document.getElementById('reelPanel');
 const reelSpecies = document.getElementById('reelSpecies');
 const fishMood = document.getElementById('fishMood');
+const fishDirLabel = document.getElementById('fishDirLabel');
+const steerBadge = document.getElementById('steerBadge');
+const steerTargetZone = document.getElementById('steerTargetZone');
+const steerMarker = document.getElementById('steerMarker');
 const progressBar = document.getElementById('progressBar');
 const progressPct = document.getElementById('progressPct');
 const tensionBar = document.getElementById('tensionBar');
 const tensionPct = document.getElementById('tensionPct');
+
 const catchCard = document.getElementById('catchCard');
 const catchRarity = document.getElementById('catchRarity');
 const catchTitle = document.getElementById('catchTitle');
@@ -37,25 +46,25 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.08;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stageEl.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 130);
 
 const CAMERA_PRESETS = {
   default: {
-    pos: new THREE.Vector3(-0.08, 2.26, 4.88),
-    lookAt: new THREE.Vector3(0.02, 0.32, -3.2),
+    pos: new THREE.Vector3(-0.08, 2.28, 4.92),
+    lookAt: new THREE.Vector3(0.02, 0.34, -3.2),
   },
   closeup: {
     pos: new THREE.Vector3(2.25, 0.92, -1.85),
     lookAt: new THREE.Vector3(0.05, 0.08, -3.6),
   },
   side: {
-    pos: new THREE.Vector3(4.8, 1.85, 0.6),
-    lookAt: new THREE.Vector3(0.0, 0.42, -2.2),
+    pos: new THREE.Vector3(4.85, 1.88, 0.65),
+    lookAt: new THREE.Vector3(0.0, 0.44, -2.2),
   },
 };
 
@@ -71,16 +80,43 @@ function setCameraMode(mode) {
   cameraMode = mode;
   btnCamera.classList.toggle('active', mode === 'closeup');
   btnCamera.textContent = mode === 'closeup' ? '默认视角' : '水线特写';
-  const portraitBoost = window.innerHeight > window.innerWidth ? 0.55 : 0;
+  const portraitBoost = window.innerHeight > window.innerWidth ? 0.52 : 0;
   camTargetPos.copy(CAMERA_PRESETS[mode].pos);
   if (mode === 'default') camTargetPos.z += portraitBoost;
   camTargetLook.copy(CAMERA_PRESETS[mode].lookAt);
 }
 
-// 2. Build cozy storybook lakeside environment
-const pond = createWillowDockScene(scene, { waterY: 0, shoreZ: 2.95 });
+// 2. Build upgraded storybook blue-lake & arched willow bridge scene
+const pond = createWillowDockScene(scene, { waterY: 0, shoreZ: 3.1 });
 
-// 3. Mount portable WillowDockFishing component (loads assets/*.glb!)
+// 3. Setup interactive 3D Fish Creel Viewer modal
+let fishing = null;
+const creelViewer = new FishCreelViewer({
+  modalEl: document.getElementById('creelModal'),
+  stageEl: document.getElementById('creelStage'),
+  titleEl: document.getElementById('creelItemTitle'),
+  metaEl: document.getElementById('creelItemMeta'),
+  flavorEl: document.getElementById('creelItemFlavor'),
+  speciesGridEl: document.getElementById('creelSpeciesGrid'),
+  historyListEl: document.getElementById('creelHistoryList'),
+  countBadgeEl: document.getElementById('creelCountBadge'),
+  assetsBaseUrl: '../assets/',
+  onClose: () => {
+    fishing?.setCreelOpen(false);
+  },
+});
+
+function openCreelModal() {
+  if (!fishing) return;
+  const snap = fishing.getSnapshot();
+  fishing.setCreelOpen(true);
+  creelViewer.open(snap.catchHistory);
+}
+
+document.getElementById('btnCloseCreel').addEventListener('click', () => creelViewer.close());
+basketPill.addEventListener('click', () => openCreelModal());
+
+// 4. Mount portable WillowDockFishing component (loads all 7 assets/*.glb including fish-creel.glb!)
 let audioEnabled = true;
 let atShore = true;
 let lastUiNotice = '';
@@ -91,22 +127,26 @@ function showNotice(text, sec = 2.0) {
   noticeTimer = sec;
 }
 
-const fishing = await createFishingExperience({
+fishing = await createFishingExperience({
   scene,
   camera,
   domElement: renderer.domElement,
   waterY: pond.waterY,
   anchorPosition: pond.dockAnchor,
+  creelPosition: pond.creelAnchor,
+  showCreel: true,
   castDirection: pond.castDirection,
   castRange: { min: 2.7, max: 6.8 },
   assetsBaseUrl: '../assets/',
   useGlbAssets: true,
   getWaterHeight: (x, z, t) => pond.water.getHeight(x, z, t),
   onRipple: (x, z, intensity) => pond.water.addRipple(x, z, intensity),
+  onCreelInspect: () => openCreelModal(),
   audioEnabled,
   onCatch: (record) => {
-    basketPill.textContent = `鱼篓 ${fishing.getSnapshot().totalCatches} 条`;
-    catchRarity.textContent = `${record.species.rarityLabel}渔获 · 第 ${record.castId} 竿`;
+    const count = fishing.getSnapshot().totalCatches;
+    basketPill.textContent = `鱼篓 ${count} 条 · 查看`;
+    catchRarity.textContent = `${record.species.rarityLabel}渔获 · 第 ${record.castId} 竿（已入鱼篓）`;
     catchTitle.textContent = record.species.name;
     catchMeta.textContent = `${record.sizeCm.toFixed(1)} cm · ${record.species.englishName}`;
     catchFlavor.textContent = record.species.flavor;
@@ -115,7 +155,7 @@ const fishing = await createFishingExperience({
   onResult: (result) => {
     if (result.outcome === 'missed') showNotice('错过了咬钩时机，浮漂已收回，可继续抛竿', 2.2);
     else if (result.outcome === 'early_pull') showNotice('拉竿太早，鱼儿被惊跑了，再抛一竿吧', 2.0);
-    else if (result.outcome === 'escaped_tension') showNotice('拉得太急断线脱钩，鱼挣扎时松手缓一缓', 2.4);
+    else if (result.outcome === 'escaped_tension') showNotice('拉得太急断线脱钩，鱼挣扎时松手并反方向控竿', 2.5);
     else if (result.outcome === 'escaped_slack') showNotice('松线太久鱼儿脱钩了，回到可抛竿状态', 2.2);
     else if (result.outcome === 'interrupted_background') showNotice('切换后台已自动安全收竿，不会重复结算', 2.6);
     else if (result.outcome === 'aborted_leave') showNotice('离开水边，已安全收起钓具', 2.2);
@@ -125,24 +165,47 @@ const fishing = await createFishingExperience({
 fishing.start();
 setCameraMode('default');
 
-// 4. Mirror ergonomic bottom action button cleanly into the fishing state machine
+// 5. Mirror ergonomic bottom action button (+ horizontal slide steering on button!)
 let primaryBtnWasDismiss = false;
+let primaryBtnCooldownUntil = 0;
+let primaryBtnDragId = null;
+let primaryBtnOriginX = 0;
+
 primaryAction.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   e.stopPropagation();
-  if (!atShore) return;
+  if (!atShore || creelViewer.isOpen) return;
+  if (performance.now() < primaryBtnCooldownUntil) return;
   fishing.audio.unlock();
   const st = fishing.getSnapshot().state;
   primaryBtnWasDismiss =
     st === FISHING_STATES.LANDED ||
     st === FISHING_STATES.MISSED ||
     st === FISHING_STATES.ESCAPED;
+  if (primaryBtnWasDismiss) {
+    primaryBtnCooldownUntil = performance.now() + 280;
+  }
+  primaryBtnDragId = e.pointerId;
+  primaryBtnOriginX = e.clientX;
   primaryAction.classList.add('holding');
   fishing.machine.pressInput('ui:primary');
 });
 
-const releasePrimaryBtn = () => {
+window.addEventListener('pointermove', (e) => {
+  if (primaryBtnDragId !== e.pointerId) return;
+  if (fishing.getSnapshot().state !== FISHING_STATES.REELING) return;
+  const span = Math.max(70, Math.min(140, window.innerWidth * 0.2));
+  const steer = THREE.MathUtils.clamp((e.clientX - primaryBtnOriginX) / span, -1, 1);
+  fishing.setSteerInput(steer);
+});
+
+const releasePrimaryBtn = (e) => {
+  if (e && primaryBtnDragId !== null && e.pointerId !== undefined && e.pointerId !== primaryBtnDragId) {
+    return;
+  }
+  primaryBtnDragId = null;
   primaryAction.classList.remove('holding');
+  fishing.setSteerInput(0);
   if (primaryBtnWasDismiss) {
     primaryBtnWasDismiss = false;
     return;
@@ -153,7 +216,32 @@ primaryAction.addEventListener('pointerup', releasePrimaryBtn);
 primaryAction.addEventListener('pointercancel', releasePrimaryBtn);
 window.addEventListener('pointerup', releasePrimaryBtn);
 
-// 5. Toolbar & QA controls
+// Dedicated Left / Right pull buttons (hold to pull & steer simultaneously on desktop & mobile!)
+function bindSteerButton(btn, direction) {
+  const startPull = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!atShore || creelViewer.isOpen) return;
+    fishing.audio.unlock();
+    btn.classList.add('active');
+    fishing.setSteerInput(direction);
+    fishing.machine.pressInput(`ui:steer:${direction}`);
+  };
+  const endPull = () => {
+    if (!btn.classList.contains('active')) return;
+    btn.classList.remove('active');
+    fishing.setSteerInput(0);
+    fishing.machine.releaseInput(`ui:steer:${direction}`);
+  };
+  btn.addEventListener('pointerdown', startPull);
+  btn.addEventListener('pointerup', endPull);
+  btn.addEventListener('pointercancel', endPull);
+  window.addEventListener('pointerup', endPull);
+}
+bindSteerButton(btnSteerLeft, -1);
+bindSteerButton(btnSteerRight, 1);
+
+// 6. Toolbar & QA controls
 btnCamera.addEventListener('click', () => {
   setCameraMode(cameraMode === 'closeup' ? 'default' : 'closeup');
 });
@@ -161,6 +249,7 @@ btnCamera.addEventListener('click', () => {
 btnShore.addEventListener('click', () => {
   if (atShore) {
     atShore = false;
+    creelViewer.close();
     fishing.leaveShore();
     btnShore.textContent = '回到岸边';
     btnShore.classList.add('active');
@@ -170,7 +259,7 @@ btnShore.addEventListener('click', () => {
     fishing.enterShore();
     btnShore.textContent = '离开水边';
     btnShore.classList.remove('active');
-    showNotice('已回到柳岸栈桥，可以抛竿了', 1.8);
+    showNotice('已回到柳岸木桥，可以抛竿了', 1.8);
   }
 });
 
@@ -219,7 +308,6 @@ document.getElementById('qaCamSide').addEventListener('click', () => {
   setCameraMode(cameraMode === 'side' ? 'default' : 'side');
 });
 
-// Responsive resize handling (desktop & mobile portrait/landscape rotation)
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -228,7 +316,7 @@ window.addEventListener('resize', () => {
   setCameraMode(cameraMode);
 });
 
-// 6. UI synchronization
+// 7. HUD synchronization
 function syncHud(snap, dt) {
   if (noticeTimer > 0) {
     noticeTimer = Math.max(0, noticeTimer - dt);
@@ -244,6 +332,8 @@ function syncHud(snap, dt) {
 
   const isReeling = snap.state === FISHING_STATES.REELING;
   reelPanel.hidden = !isReeling;
+  btnSteerLeft.hidden = !isReeling;
+  btnSteerRight.hidden = !isReeling;
 
   switch (snap.state) {
     case FISHING_STATES.INACTIVE:
@@ -254,7 +344,8 @@ function syncHud(snap, dt) {
       break;
 
     case FISHING_STATES.IDLE:
-      statusBanner.textContent = lastUiNotice || '按住湖面或下方按钮蓄力，松手抛竿（空格键也可用）';
+      statusBanner.textContent =
+        lastUiNotice || '按住湖面或按钮蓄力抛竿（可点击桥边鱼篓查看渔获）';
       primaryAction.textContent = '按住蓄力抛竿';
       break;
 
@@ -269,7 +360,7 @@ function syncHud(snap, dt) {
       break;
 
     case FISHING_STATES.WAITING:
-      statusBanner.textContent = '观察浮漂与水纹，沉水瞬间立刻起竿';
+      statusBanner.textContent = '观察浮漂与蓝湖水纹，沉水瞬间立刻起竿';
       primaryAction.textContent = '静候咬钩（点击提前收竿）';
       break;
 
@@ -283,9 +374,37 @@ function syncHud(snap, dt) {
     case FISHING_STATES.REELING: {
       const pctP = Math.round(snap.reelProgress * 100);
       const pctT = Math.round(snap.tension * 100);
-      reelSpecies.textContent = snap.fishPhase === 'thrashing' ? '大鱼发力挣扎！' : '鱼儿力竭平稳';
-      fishMood.textContent = snap.fishPhase === 'thrashing' ? '剧烈挣扎 · 松手缓力' : '平稳 · 按住收线';
+      reelSpecies.textContent = snap.fishPhase === 'thrashing' ? '大鱼发力挣扎！' : '鱼儿平稳可拉';
+      fishMood.textContent = snap.fishPhase === 'thrashing' ? '剧烈挣扎 · 松手缓力' : '平稳 · 控竿收线';
       fishMood.className = `fish-mood ${snap.fishPhase}`;
+
+      // Left/Right directional tug-of-war indicator
+      const recommendRight = snap.fishSwimDir < 0;
+      const recommendLeft = snap.fishSwimDir > 0;
+      fishDirLabel.textContent = recommendRight
+        ? '← 鱼向左冲刺'
+        : recommendLeft
+          ? '鱼向右冲刺 →'
+          : '鱼在正中';
+
+      if (snap.steerMatch === 'counter') {
+        steerBadge.textContent = '完美反拉 · 省力提速！';
+      } else if (recommendRight) {
+        steerBadge.textContent = '向右拖 / 按 D 反拉 →';
+      } else if (recommendLeft) {
+        steerBadge.textContent = '← 向左拖 / 按 A 反拉';
+      } else {
+        steerBadge.textContent = '左右控竿保持平衡';
+      }
+      steerBadge.className = `steer-badge ${snap.steerMatch}`;
+
+      steerTargetZone.style.left = recommendRight ? '62%' : recommendLeft ? '2%' : '32%';
+      const markerPct = 50 + snap.rodSteer * 44;
+      steerMarker.style.left = `${markerPct}%`;
+      steerMarker.classList.toggle('counter', snap.steerMatch === 'counter');
+
+      btnSteerLeft.classList.toggle('recommend', recommendLeft);
+      btnSteerRight.classList.toggle('recommend', recommendRight);
 
       progressBar.style.width = `${pctP}%`;
       progressPct.textContent = `${pctP}%`;
@@ -297,14 +416,16 @@ function syncHud(snap, dt) {
 
       statusBanner.textContent =
         snap.fishPhase === 'thrashing'
-          ? '水花翻涌！先松手降张力，别拉断线'
-          : '趁现在按住收线，把鱼拉向栈桥！';
+          ? '水花翻涌！松手降张力，同时反方向控竿'
+          : recommendRight
+            ? '鱼往左跑！按住并向右拉竿（或按 D / 右拉按钮）'
+            : '鱼往右跑！按住并向左拉竿（或按 A / 左拉按钮）';
       primaryAction.textContent = snap.isHolding ? '正在收线…' : '按住收线';
       break;
     }
 
     case FISHING_STATES.LANDED:
-      statusBanner.textContent = `钓到啦！${snap.species?.name || '渔获'} (${snap.sizeCm.toFixed(1)} cm)`;
+      statusBanner.textContent = `钓到啦！${snap.species?.name || '渔获'} (${snap.sizeCm.toFixed(1)} cm) 已收入鱼篓`;
       statusBanner.classList.add('landed');
       primaryAction.textContent = '点击继续下一竿';
       break;
@@ -324,7 +445,7 @@ function syncHud(snap, dt) {
   }
 }
 
-// 7. Main render loop with FPS & WebGL diagnostics
+// 8. Main render loop with live FPS & WebGL diagnostics
 let prevMs = performance.now();
 let totalTime = 0;
 let fpsFrames = 0;
@@ -350,7 +471,6 @@ function tick(nowMs) {
   const snap = fishing.update(dt);
   syncHud(snap, dt);
 
-  // Smooth camera transition; in closeup mode, gently track active bobber position
   if (cameraMode === 'closeup' && fishing._bobberWorldPos) {
     const bp = fishing._bobberWorldPos;
     camTargetPos.set(bp.x + 1.35, Math.max(0.58, bp.y + 0.62), bp.z + 1.55);
@@ -371,6 +491,7 @@ function tick(nowMs) {
       `state      : ${full.state}`,
       `castId     : ${full.castId}  results: ${full.totalResults}  catches: ${full.totalCatches}`,
       `isHolding  : ${full.isHolding}  phase: ${full.fishPhase}`,
+      `steer      : rod=${full.rodSteer.toFixed(2)} fishDir=${full.fishSwimDir} (${full.steerMatch})`,
       `tension    : ${Math.round(full.tension * 100)}%  progress: ${Math.round(full.reelProgress * 100)}%`,
       `bobberY    : ${bp.y.toFixed(3)}m  waterY: ${wy.toFixed(3)}m`,
       `assetsMode : ${full.assets.mode} (${full.assets.loadedGlbs.length} GLB)`,
@@ -383,39 +504,13 @@ function tick(nowMs) {
 
 requestAnimationFrame(tick);
 
-// Clean handle for deterministic QA inspection
 window.__WILLOW_DOCK__ = {
   fishing,
   pond,
+  creelViewer,
   scene,
   camera,
   renderer,
   setCameraMode,
-  getDiagnostics() {
-    const full = fishing.getSnapshot();
-    return {
-      state: full.state,
-      castId: full.castId,
-      totalCatches: full.totalCatches,
-      totalResults: full.totalResults,
-      isHolding: full.isHolding,
-      fishPhase: full.fishPhase,
-      tension: full.tension,
-      reelProgress: full.reelProgress,
-      lastOutcome: full.lastOutcome,
-      assets: full.assets,
-      cameraMode,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
-      renderInfo: {
-        calls: renderer.info.render.calls,
-        triangles: renderer.info.render.triangles,
-        geometries: renderer.info.memory.geometries,
-        textures: renderer.info.memory.textures,
-      },
-      bobberPos: fishing._bobberWorldPos.toArray().map((n) => Number(n.toFixed(3))),
-      waterHeightAtBobber: Number(
-        pond.water.getHeight(fishing._bobberWorldPos.x, fishing._bobberWorldPos.z, totalTime).toFixed(3)
-      ),
-    };
-  },
+  openCreelModal,
 };

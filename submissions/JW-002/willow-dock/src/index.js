@@ -6,3 +6,4 @@ export { FISH_CATALOG, getFishSpeciesById, pickFishSpecies, rollFishSizeCm } fro
 export { buildBambooRod } from './assets/rod-geometry.js';
 export { buildWoodenBobber } from './assets/bobber-geometry.js';
 export { buildFishModel } from './assets/fish-geometry.js';
+export { buildFishCreel } from './assets/creel-geometry.js';

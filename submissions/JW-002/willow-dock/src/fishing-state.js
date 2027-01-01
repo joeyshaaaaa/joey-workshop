@@ -32,14 +32,19 @@ const DEFAULT_CONFIG = Object.freeze({
   reelSlackLossRate: 0.095,
   tensionOverflowGraceSec: 0.28,
   slackTimeoutSec: 3.4,
-  landedHoldSec: 5.5,
+  landedHoldSec: 8.0,
   outcomeRecoverSec: 1.35,
+  counterPullReelBonus: 0.58,
+  counterPullTensionRelief: 0.34,
+  wrongPullTensionPenalty: 0.18,
 });
 
 /**
  * Pure, deterministic fishing state machine with zero DOM or Three.js dependencies.
- * Guarantees idempotent settlement per cast (never double-settles on background switch,
- * shore exit, spam clicks, or timer races) and clean input release on interruption.
+ * Features:
+ * - Left/right directional counter-pull fighting (`rodSteer` in [-1, 1] vs `fishSwimDir` in {-1, 0, 1})
+ * - Idempotent settlement per cast (never double-settles on background switch, shore exit, spam clicks)
+ * - Clean input release & clamped dt on interruption
  */
 export class FishingStateMachine {
   constructor(options = {}) {
@@ -61,9 +66,10 @@ export class FishingStateMachine {
     this.castId = 0;
     this.settledCastId = -1;
 
-    // Input state tracking (handles mouse + touch + keyboard without stuck keys)
+    // Input state tracking (mouse + touch + keyboard + directional steering)
     this.activeInputIds = new Set();
     this.isHolding = false;
+    this.rodSteer = 0; // -1 (pull left) .. 0 (center) .. +1 (pull right)
     this.chargeDir = 1;
     this.chargePower = 0;
     this.castPower = 0;
@@ -76,7 +82,7 @@ export class FishingStateMachine {
     this.nibblesFired = 0;
     this.biteWindowSec = 2.2;
 
-    // Reeling tug-of-war variables
+    // Reeling tug-of-war + left/right fight variables
     this.reelProgress = 0;
     this.tension = 0;
     this.tensionOverflowTime = 0;
@@ -84,6 +90,11 @@ export class FishingStateMachine {
     this.fishPhase = 'calm'; // 'calm' | 'thrashing'
     this.fishPhaseTimer = 0;
     this.fishPhaseDuration = 1.4;
+    this.fishSwimDir = 0; // -1 (fish running left), 0 (center), +1 (fish running right)
+    this.fishLateralPos = 0; // [-1, +1] visual & physical lateral offset across pond
+    this.fishDirTimer = 0;
+    this.fishDirDuration = 1.4;
+    this.steerMatch = 'neutral'; // 'counter' | 'neutral' | 'same'
 
     // Session metrics & history
     this.lastOutcome = null;
@@ -104,10 +115,6 @@ export class FishingStateMachine {
     return this.start();
   }
 
-  /**
-   * Called when player walks away from water or exits fishing mode.
-   * Safe to call repeatedly (idempotent) and from any mid-cast/mid-reel state.
-   */
   leaveShore() {
     return this.end('aborted_leave');
   }
@@ -136,11 +143,6 @@ export class FishingStateMachine {
     return this.getSnapshot();
   }
 
-  /**
-   * Called when page becomes hidden (`visibilitychange`), loses window focus (`blur`),
-   * or host pauses gameplay. Immediately releases held inputs and cleanly cancels
-   * any active bite/reel so returning never causes double settlement or stuck controls.
-   */
   suspend(reason = 'interrupted_background') {
     this._clearInputs();
 
@@ -161,8 +163,21 @@ export class FishingStateMachine {
   }
 
   /**
-   * Unified press input (mouse pointerId, touch pointerId, or 'keyboard:Space').
+   * Sets directional rod pull in [-1, +1] (-1 = pull left, +1 = pull right).
+   * Counter-pulling opposite the hooked fish's swim direction speeds up reeling
+   * and reduces line tension buildup.
    */
+  setSteer(value) {
+    if (this.state === FISHING_STATES.INACTIVE) {
+      this.rodSteer = 0;
+      return 0;
+    }
+    const clamped = Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
+    this.rodSteer = clamped;
+    this._updateSteerMatch();
+    return this.rodSteer;
+  }
+
   pressInput(inputId = 'primary') {
     if (this.state === FISHING_STATES.INACTIVE) return false;
 
@@ -180,7 +195,6 @@ export class FishingStateMachine {
       }
 
       case FISHING_STATES.WAITING: {
-        // Pulling early before bite cleanly retrieves the bobber without trapping input
         this._settleOnce('early_pull', {
           species: this.currentSpecies,
           sizeCm: 0,
@@ -195,8 +209,6 @@ export class FishingStateMachine {
       }
 
       case FISHING_STATES.LANDED: {
-        // Allow quick dismiss after brief celebration beat; clear inputs so releasing
-        // this dismiss click never triggers an accidental follow-up cast.
         if (this.stateTime >= 0.45) {
           this._clearInputs();
           this._resetCastVariables();
@@ -225,10 +237,6 @@ export class FishingStateMachine {
     }
   }
 
-  /**
-   * Unified release input. Handles multi-touch / mouse+keyboard cleanly by only
-   * ending hold when all active input identifiers are released.
-   */
   releaseInput(inputId = 'primary') {
     this.activeInputIds.delete(inputId);
     this.isHolding = this.activeInputIds.size > 0;
@@ -248,15 +256,10 @@ export class FishingStateMachine {
     const wasCharging = this.state === FISHING_STATES.CHARGING;
     this._clearInputs();
     if (wasCharging) {
-      // Cancelled pointer (e.g. pointercancel / blur) aborts charge cleanly back to idle
       this._transition(FISHING_STATES.IDLE, { reason: 'charge_cancelled' });
     }
   }
 
-  /**
-   * Advance simulation by `rawDt` seconds. Clamped to `config.maxDt` so background
-   * pauses or frame hitches never explode physics or skip settlement guards.
-   */
   step(rawDt) {
     if (!Number.isFinite(rawDt) || rawDt <= 0) return this.getSnapshot();
     const dt = Math.min(rawDt, this.config.maxDt);
@@ -346,7 +349,7 @@ export class FishingStateMachine {
     return this.getSnapshot();
   }
 
-  // ---- Fast verification / QA hooks (explicitly required by JW-002) ----
+  // ---- Fast verification / QA hooks ----
 
   debugTriggerBite(speciesId = null) {
     if (this.state !== FISHING_STATES.WAITING) {
@@ -368,9 +371,10 @@ export class FishingStateMachine {
     if (this.state !== FISHING_STATES.REELING && this.state !== FISHING_STATES.BITING) {
       return { ok: false, reason: `Expected state "reeling" or "biting", got "${this.state}"` };
     }
-    const normalizedReason = reason === 'slack_lost' || reason === 'escaped_slack'
-      ? 'escaped_slack'
-      : 'escaped_tension';
+    const normalizedReason =
+      reason === 'slack_lost' || reason === 'escaped_slack'
+        ? 'escaped_slack'
+        : 'escaped_tension';
     this._clearInputs();
     this.tension = normalizedReason === 'escaped_tension' ? 1 : 0;
     this._settleOnce(normalizedReason, {
@@ -399,7 +403,12 @@ export class FishingStateMachine {
       return { ok: false, reason: `Expected state "reeling", got "${this.state}"` };
     }
     this._completeCatch();
-    return { ok: true, castId: this.castId, species: this.currentSpecies, sizeCm: this.currentSizeCm };
+    return {
+      ok: true,
+      castId: this.castId,
+      species: this.currentSpecies,
+      sizeCm: this.currentSizeCm,
+    };
   }
 
   getSnapshot() {
@@ -408,6 +417,10 @@ export class FishingStateMachine {
       stateTime: this.stateTime,
       castId: this.castId,
       isHolding: this.isHolding,
+      rodSteer: this.rodSteer,
+      fishSwimDir: this.fishSwimDir,
+      fishLateralPos: this.fishLateralPos,
+      steerMatch: this.steerMatch,
       chargePower: this.chargePower,
       castPower: this.castPower,
       castProgress:
@@ -442,6 +455,8 @@ export class FishingStateMachine {
   _clearInputs() {
     this.activeInputIds.clear();
     this.isHolding = false;
+    this.rodSteer = 0;
+    this.steerMatch = 'neutral';
   }
 
   _hasUnsettledCast() {
@@ -463,6 +478,10 @@ export class FishingStateMachine {
     this.slackIdleTime = 0;
     this.fishPhase = 'calm';
     this.fishPhaseTimer = 0;
+    this.fishSwimDir = 0;
+    this.fishLateralPos = 0;
+    this.fishDirTimer = 0;
+    this.steerMatch = 'neutral';
     this.nibbleTimes = [];
     this.nibblesFired = 0;
   }
@@ -484,7 +503,6 @@ export class FishingStateMachine {
     const span = this.config.waitMaxSec - this.config.waitMinSec;
     this.waitDuration = this.config.waitMinSec + span * this.rng();
 
-    // Schedule 1..2 subtle nibble pulses before the real bite
     const nibbleCount =
       this.config.nibblesMin +
       Math.floor(this.rng() * (this.config.nibblesMax - this.config.nibblesMin + 1));
@@ -523,7 +541,23 @@ export class FishingStateMachine {
     this.fishPhase = 'calm';
     this.fishPhaseTimer = 0;
     this.fishPhaseDuration = this.currentSpecies?.staminaCycles?.calmSec || 1.4;
+    this.fishSwimDir = this.rng() < 0.5 ? -1 : 1;
+    this.fishLateralPos = this.fishSwimDir * 0.16;
+    this.fishDirTimer = 0;
+    this.fishDirDuration = 1.25 + this.rng() * 0.75;
+    this._updateSteerMatch();
     this._transition(FISHING_STATES.REELING, { reason: 'hook_set' });
+  }
+
+  _updateSteerMatch() {
+    if (this.state !== FISHING_STATES.REELING || this.fishSwimDir === 0) {
+      this.steerMatch = 'neutral';
+      return;
+    }
+    const align = -this.fishSwimDir * this.rodSteer;
+    if (align >= 0.25) this.steerMatch = 'counter';
+    else if (align <= -0.25) this.steerMatch = 'same';
+    else this.steerMatch = 'neutral';
   }
 
   _stepReeling(dt) {
@@ -531,36 +565,75 @@ export class FishingStateMachine {
     const pullStrength = species?.pullStrength || 0.6;
     const reelSpeed = species?.reelSpeed || 0.35;
 
-    // Alternate fish stamina between calm (safe to reel) and thrashing (ease off!)
+    // 1. Alternate fish stamina between calm and thrashing
     this.fishPhaseTimer += dt;
     if (this.fishPhaseTimer >= this.fishPhaseDuration) {
       this.fishPhaseTimer = 0;
       if (this.fishPhase === 'calm') {
         this.fishPhase = 'thrashing';
-        this.fishPhaseDuration = (species?.staminaCycles?.thrashSec || 1.0) * (0.85 + 0.3 * this.rng());
+        this.fishPhaseDuration =
+          (species?.staminaCycles?.thrashSec || 1.0) * (0.85 + 0.3 * this.rng());
+        // Flip swim direction cleanly on burst start so player reacts with opposite rod pull!
+        this.fishSwimDir = this.fishSwimDir === 0 ? (this.rng() < 0.5 ? -1 : 1) : -this.fishSwimDir;
+        this.fishDirTimer = 0;
       } else {
         this.fishPhase = 'calm';
-        this.fishPhaseDuration = (species?.staminaCycles?.calmSec || 1.4) * (0.85 + 0.3 * this.rng());
+        this.fishPhaseDuration =
+          (species?.staminaCycles?.calmSec || 1.4) * (0.85 + 0.3 * this.rng());
       }
     }
 
+    // 2. Periodically change left/right darting direction
+    this.fishDirTimer += dt;
+    if (this.fishDirTimer >= this.fishDirDuration) {
+      this.fishDirTimer = 0;
+      this.fishDirDuration = 1.2 + this.rng() * 0.9;
+      this.fishSwimDir = this.fishSwimDir === 0 ? (this.rng() < 0.5 ? -1 : 1) : -this.fishSwimDir;
+    }
+
+    this._updateSteerMatch();
+    const counterAlign = -this.fishSwimDir * this.rodSteer; // +1 = ideal opposite pull
+    const counterStrength = Math.max(0, counterAlign);
+    const wrongStrength = Math.max(0, -counterAlign);
+
+    // 3. Update physical lateral fish position across the water
+    const swimSpeed = (this.fishPhase === 'thrashing' ? 1.15 : 0.58) * (0.8 + 0.35 * pullStrength);
+    const lateralTarget = this.fishSwimDir * (this.fishPhase === 'thrashing' ? 0.95 : 0.65);
+    const counterPullForce = this.rodSteer * (this.isHolding ? 0.85 : 0.45);
+    this.fishLateralPos +=
+      ((lateralTarget - this.fishLateralPos) * swimSpeed + counterPullForce * 0.9) * dt;
+    // As fish nears dock, constrain lateral sweep naturally
+    const maxLat = Math.max(0.28, 1.0 - this.reelProgress * 0.62);
+    this.fishLateralPos = Math.max(-maxLat, Math.min(maxLat, this.fishLateralPos));
+
+    // 4. Compute reel progress & tension with left/right counter-pull reward
     if (this.isHolding) {
       this.slackIdleTime = 0;
-      const gain = this.fishPhase === 'thrashing' ? reelSpeed * 0.36 : reelSpeed;
-      this.reelProgress = clamp01(this.reelProgress + gain * dt);
+      const baseGain = this.fishPhase === 'thrashing' ? reelSpeed * 0.38 : reelSpeed;
+      const steerGainMult = 1 + counterStrength * this.config.counterPullReelBonus;
+      this.reelProgress = clamp01(this.reelProgress + baseGain * steerGainMult * dt);
 
-      const tensionRate =
+      const baseTensionRate =
         this.fishPhase === 'thrashing'
           ? this.config.reelTensionRiseThrash * (0.75 + 0.5 * pullStrength)
           : this.config.reelTensionRiseCalm * (0.7 + 0.4 * pullStrength);
-      this.tension = Math.min(1, this.tension + tensionRate * dt);
+      const steerTensionMult =
+        1 -
+        counterStrength * this.config.counterPullTensionRelief +
+        wrongStrength * this.config.wrongPullTensionPenalty;
+      this.tension = Math.min(1, this.tension + baseTensionRate * steerTensionMult * dt);
     } else {
-      const decayMult = this.fishPhase === 'thrashing' ? 0.85 : 1.15;
+      const decayMult =
+        (this.fishPhase === 'thrashing' ? 0.85 : 1.15) * (1 + counterStrength * 0.25);
       this.tension = Math.max(0, this.tension - this.config.reelTensionDecay * decayMult * dt);
 
-      // Fish slowly pulls line back when not reeling, faster while thrashing
-      const lossMult = this.fishPhase === 'thrashing' ? 1.55 : 0.72;
-      this.reelProgress = Math.max(0, this.reelProgress - this.config.reelSlackLossRate * lossMult * dt);
+      // Counter-steering even while resting slows down fish runout
+      const lossMult =
+        (this.fishPhase === 'thrashing' ? 1.5 : 0.72) * (1 - counterStrength * 0.35);
+      this.reelProgress = Math.max(
+        0,
+        this.reelProgress - this.config.reelSlackLossRate * lossMult * dt
+      );
 
       if (this.reelProgress <= 0.01) {
         this.slackIdleTime += dt;
@@ -575,7 +648,6 @@ export class FishingStateMachine {
       this.tensionOverflowTime = Math.max(0, this.tensionOverflowTime - dt * 1.5);
     }
 
-    // Check catch vs escape conditions
     if (this.reelProgress >= 1) {
       this._completeCatch();
       return;

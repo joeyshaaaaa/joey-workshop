@@ -25,7 +25,9 @@
             <strong>柳岸垂钓</strong>
             <span class="tag">JW-002</span>
           </div>
-          <div class="pill basket-pill" id="basketPill">鱼篓 0 条</div>
+          <button class="pill basket-pill" id="basketPill" type="button" title="点击查看 3D 鱼篓与渔获图鉴">
+            鱼篓 0 条 · 查看
+          </button>
         </div>
 
         <div class="toolbar">
@@ -56,6 +58,18 @@
           <span id="reelSpecies">鱼儿上钩了</span>
           <span class="fish-mood calm" id="fishMood">平稳 · 按住收线</span>
         </div>
+
+        <div class="steer-guide" id="steerGuide">
+          <div class="steer-head">
+            <span id="fishDirLabel">鱼向左游 ←</span>
+            <span class="steer-badge neutral" id="steerBadge">往右拉竿反控 →</span>
+          </div>
+          <div class="steer-track">
+            <div class="steer-zone" id="steerTargetZone"></div>
+            <div class="steer-marker" id="steerMarker"></div>
+          </div>
+        </div>
+
         <div class="meter-row">
           <span>进度</span>
           <div class="meter-track"><div class="meter-fill progress" id="progressBar"></div></div>
@@ -69,7 +83,9 @@
       </div>
 
       <div class="action-row">
+        <button class="steer-btn" id="btnSteerLeft" type="button" hidden aria-label="向左拉竿">← 左拉</button>
         <button class="primary-action" id="primaryAction" type="button">按住蓄力抛竿</button>
+        <button class="steer-btn" id="btnSteerRight" type="button" hidden aria-label="向右拉竿">右拉 →</button>
       </div>
     </div>
   </div>
@@ -92,6 +108,30 @@
       <a href="./blank-host.html">打开空白场景接入示例 ↗</a>
     </div>
   </aside>
+
+  <!-- Interactive 3D Fish Creel Viewer Modal -->
+  <div class="creel-backdrop" id="creelModal" hidden role="dialog" aria-modal="true" aria-label="3D 鱼篓与渔获查看器">
+    <div class="creel-dialog">
+      <header class="creel-header">
+        <div>
+          <h3>柳岸鱼篓</h3>
+          <span class="creel-sub" id="creelCountBadge">图鉴 0/4 · 共 0 条</span>
+        </div>
+        <button class="btn" id="btnCloseCreel" type="button">关闭</button>
+      </header>
+
+      <div class="creel-stage" id="creelStage" aria-label="可拖拽 360 度旋转 3D 预览区"></div>
+
+      <div class="creel-info">
+        <strong id="creelItemTitle">柳岸竹编鱼篓</strong>
+        <div class="creel-meta" id="creelItemMeta">拖拽画面可 360° 旋转检视</div>
+        <p id="creelItemFlavor"></p>
+      </div>
+
+      <div class="creel-chips" id="creelSpeciesGrid"></div>
+      <div class="creel-history" id="creelHistoryList"></div>
+    </div>
+  </div>
 
   <script type="module" src="./preview.js"></script>
 </body>

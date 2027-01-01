@@ -9,6 +9,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { buildBambooRod } from '../assets/rod-geometry.js';
 import { buildWoodenBobber } from '../assets/bobber-geometry.js';
 import { buildFishModel } from '../assets/fish-geometry.js';
+import { buildFishCreel } from '../assets/creel-geometry.js';
 import { FISH_CATALOG } from '../fish-catalog.js';
 
 // Minimal FileReader polyfill for Node.js so Three.js GLTFExporter binary mode works headlessly
@@ -67,6 +68,7 @@ await mkdir(assetsDir, { recursive: true });
 
 await exportObjectToGlb(buildBambooRod(), 'bamboo-rod.glb');
 await exportObjectToGlb(buildWoodenBobber(), 'wooden-bobber.glb');
+await exportObjectToGlb(buildFishCreel(), 'fish-creel.glb');
 
 for (const species of FISH_CATALOG) {
   await exportObjectToGlb(buildFishModel(species), species.glbFile);

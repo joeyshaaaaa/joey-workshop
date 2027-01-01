@@ -25,10 +25,10 @@ const dir = new THREE.DirectionalLight(0xfff5e0, 1.5);
 dir.position.set(6, 10, 4);
 scene.add(dir);
 
-// Bare flat water plane representing a host game's existing water mesh
+// Bare flat blue water plane representing a host game's existing water mesh
 const flatWater = new THREE.Mesh(
   new THREE.PlaneGeometry(36, 36),
-  new THREE.MeshStandardMaterial({ color: 0x3f9694, roughness: 0.35 })
+  new THREE.MeshStandardMaterial({ color: 0x2687c7, roughness: 0.32 })
 );
 flatWater.rotation.x = -Math.PI / 2;
 flatWater.position.set(0, 0, -6);
@@ -58,6 +58,8 @@ async function mountFishing() {
     domElement: renderer.domElement,
     waterY: 0,
     anchorPosition: new THREE.Vector3(0.72, 0.78, 2.15),
+    creelPosition: new THREE.Vector3(-0.62, 0.33, 2.02),
+    showCreel: true,
     castDirection: new THREE.Vector3(0, 0, -1),
     assetsBaseUrl: '../assets/',
     useGlbAssets: true,

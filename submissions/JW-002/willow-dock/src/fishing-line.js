@@ -41,6 +41,7 @@ export class FishingLineVisual {
     this.ribbonMesh = new THREE.Mesh(this.ribbonGeo, this.ribbonMat);
     this.ribbonMesh.name = 'FishingLineRibbon';
     this.ribbonMesh.frustumCulled = false;
+    this.ribbonMesh.renderOrder = 5;
     this.group.add(this.ribbonMesh);
 
     // Subtle underwater leader descending straight from bobber into pond
@@ -54,6 +55,7 @@ export class FishingLineVisual {
     });
     this.leaderMesh = new THREE.Mesh(this.leaderGeo, this.leaderMat);
     this.leaderMesh.name = 'UnderwaterLeader';
+    this.leaderMesh.renderOrder = 1;
     this.leaderMesh.visible = false;
     this.group.add(this.leaderMesh);
 
@@ -62,14 +64,15 @@ export class FishingLineVisual {
     this.meniscusGeo.rotateX(-Math.PI / 2);
     this.meniscusMat = new THREE.MeshBasicMaterial({
       name: 'WaterMeniscusRingMat',
-      color: 0xfcfaf2,
+      color: 0xf4fbff,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.62,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     this.meniscusMesh = new THREE.Mesh(this.meniscusGeo, this.meniscusMat);
     this.meniscusMesh.name = 'WaterContactMeniscus';
+    this.meniscusMesh.renderOrder = 4;
     this.meniscusMesh.visible = false;
     this.group.add(this.meniscusMesh);
 

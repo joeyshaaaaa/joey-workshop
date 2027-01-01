@@ -28,6 +28,7 @@ export class SplashEffects {
     this.dropletMesh = new THREE.InstancedMesh(this.dropGeo, this.dropMat, DROPLET_POOL_SIZE);
     this.dropletMesh.name = 'SplashDroplets';
     this.dropletMesh.frustumCulled = false;
+    this.dropletMesh.renderOrder = 5;
     this.group.add(this.dropletMesh);
 
     this.drops = Array.from({ length: DROPLET_POOL_SIZE }, () => ({
@@ -84,6 +85,7 @@ export class SplashEffects {
     this.alertHaloGeo.rotateX(-Math.PI / 2);
     this.alertHalo = new THREE.Mesh(this.alertHaloGeo, ringMat);
     this.alertHalo.position.y = -0.25;
+    this.alertHalo.renderOrder = 4;
     this.alertGroup.add(this.alertHalo);
 
     this._alertMat = alertMat;
@@ -106,6 +108,7 @@ export class SplashEffects {
       depthWrite: false,
     });
     this.targetOuter = new THREE.Mesh(this.targetOuterGeo, this.targetOuterMat);
+    this.targetOuter.renderOrder = 4;
     this.targetGroup.add(this.targetOuter);
 
     this.targetInnerGeo = new THREE.RingGeometry(0.06, 0.11, 24);
@@ -119,6 +122,7 @@ export class SplashEffects {
       depthWrite: false,
     });
     this.targetInner = new THREE.Mesh(this.targetInnerGeo, this.targetInnerMat);
+    this.targetInner.renderOrder = 4;
     this.targetGroup.add(this.targetInner);
 
     this.group.add(this.targetGroup);

@@ -259,15 +259,57 @@ test('边界条件：多指并发按压与狂点不卡死、不双结算', () =>
   assert.equal(results.length, 0);
 });
 
-test('导出的 6 个 GLB 模型全部符合 glTF 2.0 且关键动画节点齐全', async () => {
+test('左右拉竿反控机制：反方向拉竿进度更快、张力更低，中断后自动回正', () => {
+  function runWithSteerMode(mode) {
+    const m = new FishingStateMachine({ rng: seededRng(77) });
+    m.start();
+    m.pressInput('ptr:1');
+    m.step(0.25);
+    m.releaseInput('ptr:1');
+    advance(m, 0.7);
+    m.debugTriggerBite('sunset-koi');
+    m.pressInput('ptr:1'); // enter reeling while holding
+
+    for (let i = 0; i < 20; i++) {
+      const steer =
+        mode === 'counter' ? -m.fishSwimDir : mode === 'same' ? m.fishSwimDir : 0;
+      m.setSteer(steer);
+      m.step(0.04);
+    }
+    return {
+      progress: m.reelProgress,
+      tension: m.tension,
+      steerMatch: m.steerMatch,
+      machine: m,
+    };
+  }
+
+  const counter = runWithSteerMode('counter');
+  const neutral = runWithSteerMode('neutral');
+  const same = runWithSteerMode('same');
+
+  assert.equal(counter.steerMatch, 'counter');
+  assert.equal(same.steerMatch, 'same');
+  assert.ok(counter.progress > neutral.progress, 'counter-pull should reel faster than neutral');
+  assert.ok(counter.tension < neutral.tension, 'counter-pull should accumulate less tension than neutral');
+  assert.ok(same.tension > neutral.tension, 'pulling same direction should accumulate higher tension');
+
+  // Interrupting mid-steer must cleanly zero rodSteer
+  counter.machine.suspend('interrupted_background');
+  assert.equal(counter.machine.rodSteer, 0);
+  assert.equal(counter.machine.state, FISHING_STATES.IDLE);
+});
+
+test('导出的 7 个 GLB 模型全部符合 glTF 2.0 且关键动画节点齐全', async () => {
   const loader = new GLTFLoader();
   const checks = [
     ['bamboo-rod.glb', ['RodSeg1', 'RodSeg2', 'RodSeg3', 'RodSeg4', 'RodSeg5', 'RodTip', 'ReelCrank']],
     ['wooden-bobber.glb', ['LineEyelet', 'BobberUpperDome', 'BobberAntennaTip']],
-    ['fish-golden-carp.glb', ['TailPivot', 'LeftFinPivot', 'RightFinPivot', 'MouthAnchor']],
-    ['fish-jade-perch.glb', ['TailPivot', 'MouthAnchor']],
-    ['fish-sunset-koi.glb', ['TailPivot', 'MouthAnchor']],
-    ['fish-moon-loach.glb', ['TailPivot', 'MouthAnchor']],
+    ['fish-creel.glb', ['CreelWovenBody', 'CreelLidPivot', 'CreelRopeStrap', 'CreelFishCharm']],
+    ['fish-golden-carp.glb', ['TailPivot', 'LeftFinPivot', 'RightFinPivot', 'MouthAnchor', 'MouthLip', 'AnalFin']],
+    ['fish-jade-perch.glb', ['TailPivot', 'MouthAnchor', 'MouthLip', 'AnalFin']],
+    ['fish-sunset-koi.glb', ['TailPivot', 'MouthAnchor', 'MouthLip', 'AnalFin']],
+    ['fish-moon-loach.glb', ['TailPivot', 'MouthAnchor', 'MouthLip', 'AnalFin']],
   ];
 
   for (const [file, nodes] of checks) {

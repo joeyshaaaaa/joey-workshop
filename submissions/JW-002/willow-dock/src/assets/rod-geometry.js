@@ -107,12 +107,27 @@ export function buildBambooRod() {
   reelStem.position.set(0, 0, 0.02);
   reelGroup.add(reelStem);
 
-  const drumOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.036, 20), brassMat);
+  const drumOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.036, 24), brassMat);
   drumOuter.rotation.z = Math.PI / 2;
   drumOuter.castShadow = true;
   reelGroup.add(drumOuter);
 
-  const lineSpool = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.024, 20), spoolLineMat);
+  // Decorative recessed spoked brass reel flanges & stainless line bail guide
+  for (const side of [-1, 1]) {
+    const flange = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0045, 8, 24), brassMat);
+    flange.rotation.y = Math.PI / 2;
+    flange.position.x = side * 0.017;
+    reelGroup.add(flange);
+  }
+  const bailArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.045, 0.0022, 6, 18, Math.PI * 1.1),
+    darkCeramicMat
+  );
+  bailArc.position.set(0, 0.006, -0.004);
+  bailArc.rotation.y = Math.PI / 2;
+  reelGroup.add(bailArc);
+
+  const lineSpool = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.025, 22), spoolLineMat);
   lineSpool.rotation.z = Math.PI / 2;
   reelGroup.add(lineSpool);
 
