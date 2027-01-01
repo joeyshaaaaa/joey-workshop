@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>空白宿主场景接入验证 · JW-002 Willow Dock</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../node_modules/three/build/three.module.js",
+        "three/examples/jsm/": "../node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #e8efe9; }
+    canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; user-select: none; }
+    .panel {
+      position: fixed; top: 12px; left: 12px; right: 12px; max-width: 500px;
+      background: rgba(252, 250, 242, 0.92); border: 1px solid rgba(24, 62, 54, 0.16);
+      border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(16, 42, 37, 0.14);
+      color: #183e36; font-size: 13px;
+    }
+    .panel h1 { margin: 0 0 6px; font-size: 15px; }
+    .panel p { margin: 0 0 8px; color: #425952; line-height: 1.5; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    button, a.link-btn {
+      border: 1px solid rgba(24, 62, 54, 0.2); background: #fffef9; color: #183e36;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    button.primary { background: #19564a; color: #fffef9; border-color: #19564a; }
+    pre { margin: 0; padding: 8px; border-radius: 8px; background: rgba(24, 62, 54, 0.06); font-size: 11px; line-height: 1.5; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>空白宿主场景接入验证（无 pond-scene / 无自定义水面）</h1>
+    <p>仅用一块普通蓝色平面 + 一盏平行光挂载 <code>createFishingExperience</code>，验证脱离预览页的独立复用与 <code>dispose()</code> 卸载重建。</p>
+    <div class="row">
+      <button class="primary" id="btnRemount" type="button">卸载并重建实例</button>
+      <button id="btnBite" type="button">立即咬钩</button>
+      <button id="btnLeave" type="button">离开/回到水边</button>
+      <a class="link-btn" href="./index.html">返回主预览</a>
+    </div>
+    <pre id="log">初始化中…</pre>
+  </div>
+  <script type="module" src="./blank-host.js"></script>
+</body>
+</html>
