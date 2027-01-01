@@ -1,0 +1,23 @@
+{
+  "name": "joey-workshop-jw002-willow-dock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JW-002 湖边钓鱼（柳岸垂钓）—— 可直接接入 Three.js r180 网页游戏的便携钓鱼组件与原创 GLB 资产",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./state": "./src/fishing-state.js"
+  },
+  "scripts": {
+    "preview": "node preview/serve.mjs",
+    "export-glb": "node src/scripts/export-glb.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

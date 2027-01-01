@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>柳岸垂钓 · JW-002 湖边钓鱼预览</title>
+  <link rel="stylesheet" href="./preview.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../node_modules/three/build/three.module.js",
+        "three/examples/jsm/": "../node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage" aria-label="柳岸垂钓 3D 湖面画布"></div>
+
+  <div class="hud">
+    <div>
+      <div class="top-bar">
+        <div class="brand-cluster">
+          <div class="pill title-pill">
+            <strong>柳岸垂钓</strong>
+            <span class="tag">JW-002</span>
+          </div>
+          <div class="pill basket-pill" id="basketPill">鱼篓 0 条</div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn" id="btnCamera" type="button">水线特写</button>
+          <button class="btn" id="btnShore" type="button">离开水边</button>
+          <button class="btn" id="btnAudio" type="button" aria-pressed="true">音效：开</button>
+          <button class="btn" id="btnQa" type="button" aria-expanded="false">复测工具</button>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+          按住湖面蓄力，松手抛竿
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-zone">
+      <div class="catch-card" id="catchCard" hidden>
+        <div class="catch-eyebrow" id="catchRarity">常见渔获</div>
+        <h2 id="catchTitle">溪金鲤</h2>
+        <div class="catch-meta" id="catchMeta">31.5 cm</div>
+        <p id="catchFlavor"></p>
+      </div>
+
+      <div class="reel-panel" id="reelPanel" hidden>
+        <div class="reel-head">
+          <span id="reelSpecies">鱼儿上钩了</span>
+          <span class="fish-mood calm" id="fishMood">平稳 · 按住收线</span>
+        </div>
+        <div class="meter-row">
+          <span>进度</span>
+          <div class="meter-track"><div class="meter-fill progress" id="progressBar"></div></div>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="meter-row">
+          <span>张力</span>
+          <div class="meter-track"><div class="meter-fill tension" id="tensionBar"></div></div>
+          <span id="tensionPct">0%</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="primary-action" id="primaryAction" type="button">按住蓄力抛竿</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="qa-drawer" id="qaDrawer" hidden aria-label="快速复测工具">
+    <h3>
+      <span>快速复测面板</span>
+      <button class="btn" id="btnCloseQa" type="button" style="min-height:26px;padding:4px 9px;">收起</button>
+    </h3>
+    <div class="qa-grid">
+      <button class="btn" id="qaBite" type="button">立即咬钩</button>
+      <button class="btn warn" id="qaEscape" type="button">模拟脱钩</button>
+      <button class="btn" id="qaMiss" type="button">模拟错过</button>
+      <button class="btn warn" id="qaBg" type="button">模拟切后台</button>
+      <button class="btn" id="qaForceCatch" type="button">快速上岸</button>
+      <button class="btn" id="qaCamSide" type="button">侧面视角</button>
+    </div>
+    <pre class="qa-telemetry" id="qaTelemetry">加载中…</pre>
+    <div class="qa-links">
+      <a href="./blank-host.html">打开空白场景接入示例 ↗</a>
+    </div>
+  </aside>
+
+  <script type="module" src="./preview.js"></script>
+</body>
+</html>
